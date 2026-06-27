@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ponto Pixel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f4f9;
+            --box-bg: #ffffff;
+            --border-color: #2b2b2b;
+            --shadow-color: #2b2b2b;
+            --primary: #4CAF50;
+            --primary-dark: #388E3C;
+            --danger: #F44336;
+            --danger-dark: #D32F2F;
+            --text-color: #2b2b2b;
+            --dashboard-bg: #fffde7;
+            --input-bg: #fafafa;
+            --input-focus: #e3f2fd;
+            --table-th: #eeeeee;
+            --table-even: #f9f9f9;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a24;
+            --box-bg: #2d2d3d;
+            --border-color: #a0a0a0;
+            --shadow-color: #000000;
+            --text-color: #e0e0e0;
+            --dashboard-bg: #3a3a4d;
+            --input-bg: #1a1a24;
+            --input-focus: #4a4a6d;
+            --table-th: #1a1a24;
+            --table-even: #252535;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .pixel-box {
+            background-color: var(--box-bg);
+            border: 4px solid var(--border-color);
+            box-shadow: 6px 6px 0px var(--shadow-color);
+            padding: 25px;
+            margin-bottom: 30px;
+            transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: var(--border-color);
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+            transition: color 0.3s;
+        }
+
+        h2 {
+            font-size: 14px;
+            margin-top: 0;
+            border-bottom: 4px dashed var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            transition: border-color 0.3s;
+        }
+
+        .dashboard {
+            text-align: center;
+            background-color: var(--dashboard-bg);
+        }
+
+        .balance {
+            font-size: 32px;
+            margin: 20px 0;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+
+        .positive { color: var(--primary); }
+        .negative { color: var(--danger); }
+        .neutral { color: var(--text-color); }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        label {
+            font-size: 10px;
+            margin-bottom: 10px;
+            color: var(--text-color);
+            opacity: 0.8;
+            transition: color 0.3s;
+        }
+
+        input[type="number"], input[type="time"], input[type="date"] {
+            font-size: 12px;
+            padding: 12px;
+            border: 4px solid var(--border-color);
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            outline: none;
+            transition: background-color 0.2s, border-color 0.3s, color 0.3s;
+        }
+        
+        [data-theme="dark"] input::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }
+
+        input:focus {
+            background-color: var(--input-focus);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: 4px solid var(--border-color);
+            box-shadow: 4px 4px 0px var(--shadow-color);
+            padding: 15px 20px;
+            font-size: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: transform 0.1s, box-shadow 0.1s, background-color 0.3s, border-color 0.3s;
+        }
+
+        button:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px var(--shadow-color);
+            background-color: var(--primary-dark);
+        }
+
+        button.danger { 
+            background-color: var(--danger); 
+        }
+        button.danger:active {
+            background-color: var(--danger-dark);
+        }
+
+        button.secondary { 
+            background-color: #9E9E9E; 
+        }
+        button.secondary:active {
+            background-color: #757575;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            margin-bottom: 40px;
+        }
+
+        #time-entries {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .time-entry {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+            min-width: 500px;
+        }
+
+        th, td {
+            border: 4px solid var(--border-color);
+            padding: 15px 10px;
+            text-align: center;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+
+        th {
+            background-color: var(--table-th);
+        }
+        
+        tr:nth-child(even) td {
+            background-color: var(--table-even);
+        }
+
+        .del-btn {
+            background-color: var(--danger);
+            padding: 10px;
+            font-size: 10px;
+            box-shadow: 2px 2px 0px var(--shadow-color);
+        }
+        .del-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px var(--shadow-color);
+        }
+
+        .duck-decor {
+            text-align: center;
+            font-size: 14px;
+            white-space: pre;
+            margin-bottom: -5px;
+            color: #FFCC00;
+            text-shadow: 2px 2px 0 #000;
+            font-family: monospace;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 600px) {
+            .form-row { flex-direction: column; gap: 0; }
+            .time-entry { min-width: 45%; }
+            .btn-group { flex-direction: column; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="duck-decor">
+    _      _      _
+  >(.)_  >(.)_  >(.)_ 
+   (___/  (___/  (___/
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <div style="width: 50px;"></div>
+            <h1 style="margin-bottom: 0;">PONTO PIXEL</h1>
+            <button id="btn-theme" class="secondary" style="padding: 10px; font-size: 16px; min-width: 50px; text-align: center;" title="Alternar Tema">🌙</button>
+        </div>
+
+        <div class="pixel-box dashboard">
+            <h2>BANCO DE HORAS TOTAL</h2>
+            <div id="total-balance" class="balance neutral">00:00</div>
+        </div>
+
+        <div class="pixel-box">
+            <h2>CONFIGURAÇÕES GERAIS</h2>
+            <div class="form-row">
+                <div class="form-group" style="flex: 1;">
+                    <label for="settings-hours">Jornada Diária (HH:MM)</label>
+                    <input type="time" id="settings-hours" value="08:00">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label for="settings-entries">Qtd. de Marcações por Dia</label>
+                    <input type="number" id="settings-entries" value="4" min="2" max="10" step="2">
+                </div>
+            </div>
+            <button id="btn-save-settings" style="width: 100%;">Salvar Configurações</button>
+        </div>
+
+        <div class="pixel-box">
+            <h2>REGISTRO DE PONTO</h2>
+            <div class="form-group">
+                <label for="record-date">Data do Registro</label>
+                <input type="date" id="record-date">
+            </div>
+            
+            <div id="time-entries"></div>
+
+            <button id="btn-add-record" style="width: 100%;">Salvar Dia de Trabalho</button>
+        </div>
+
+        <div class="pixel-box">
+            <h2>HISTÓRICO DE REGISTROS</h2>
+            <div class="table-responsive">
+                <table id="history-table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Total Trabalhado</th>
+                            <th>Saldo do Dia</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="pixel-box">
+            <h2>SEGURANÇA E BACKUP</h2>
+            <p style="font-size: 10px; text-align: center; margin-bottom: 20px; line-height: 1.8;">
+                ⚠️ Tudo que você faz já é <strong>salvo automaticamente</strong> no seu navegador!<br><br>
+                Para não lotar seu computador com arquivos repetidos, você não precisa exportar todo dia. Faça esse backup (download) apenas de vez em quando para segurança extra (ex: final do mês).
+            </p>
+            <div class="btn-group" style="margin-top: 0; margin-bottom: 0;">
+                <button id="btn-export" class="secondary">📥 Baixar Backup JSON</button>
+                <input type="file" id="file-import" style="display: none;" accept=".json">
+                <button id="btn-import" class="secondary" onclick="document.getElementById('file-import').click()">📤 Importar JSON</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const btnTheme = document.getElementById('btn-theme');
+        let currentTheme = localStorage.getItem('pontoPixelTheme') || 'light';
+        
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                btnTheme.textContent = '☀️';
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                btnTheme.textContent = '🌙';
+            }
+        }
+        
+        applyTheme(currentTheme);
+        
+        btnTheme.addEventListener('click', () => {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('pontoPixelTheme', currentTheme);
+            applyTheme(currentTheme);
+        });
+
+        let appData = {
+            settings: {
+                dailyHours: "08:00",
+                numEntries: 4
+            },
+            records: [] 
+        };
+
+        const elSettingsHours = document.getElementById('settings-hours');
+        const elSettingsEntries = document.getElementById('settings-entries');
+        const elTimeEntriesContainer = document.getElementById('time-entries');
+        const elRecordDate = document.getElementById('record-date');
+        const elTotalBalance = document.getElementById('total-balance');
+        const elHistoryTbody = document.querySelector('#history-table tbody');
+
+        function timeToMinutes(timeStr) {
+            if (!timeStr) return 0;
+            const [h, m] = String(timeStr).split(':').map(Number);
+            return (h * 60) + (m || 0);
+        }
+
+        function minutesToTimeStr(mins) {
+            let sign = mins < 0 ? '-' : '+';
+            if (mins === 0) sign = '';
+            let absMins = Math.abs(mins);
+            let h = String(Math.floor(absMins / 60)).padStart(2, '0');
+            let m = String(absMins % 60).padStart(2, '0');
+            return `${sign}${sign?' ':''}${h}:${m}`;
+        }
+
+        function init() {
+            const savedData = localStorage.getItem('pontoPixelData');
+            if (savedData) {
+                try {
+                    const parsed = JSON.parse(savedData);
+                    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.records)) {
+                        appData = parsed;
+                        if (!appData.settings) {
+                            appData.settings = { dailyHours: "08:00", numEntries: 4 };
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            elRecordDate.value = `${yyyy}-${mm}-${dd}`;
+
+            updateUI();
+            populateFormForDate(elRecordDate.value);
+        }
+
+        function saveData() {
+            appData.records.sort((a, b) => new Date(b.date) - new Date(a.date));
+            localStorage.setItem('pontoPixelData', JSON.stringify(appData));
+            updateUI();
+        }
+
+        function updateUI() {
+            elSettingsHours.value = appData.settings.dailyHours;
+            elSettingsEntries.value = appData.settings.numEntries;
+
+            elTimeEntriesContainer.innerHTML = '';
+            for (let i = 0; i < appData.settings.numEntries; i++) {
+                const isEntry = (i % 2 === 0);
+                const labelText = isEntry ? `Entrada ${(i/2)+1}` : `Saída ${Math.floor(i/2)+1}`;
+                
+                const div = document.createElement('div');
+                div.className = 'time-entry';
+                
+                const label = document.createElement('label');
+                label.textContent = labelText;
+                div.appendChild(label);
+                
+                const input = document.createElement('input');
+                input.type = 'time';
+                input.className = 'record-time-input';
+                input.id = `time-input-${i}`;
+                div.appendChild(input);
+                
+                elTimeEntriesContainer.appendChild(div);
+            }
+
+            let totalBalanceMins = 0;
+            elHistoryTbody.innerHTML = '';
+
+            appData.records.forEach((record, index) => {
+                totalBalanceMins += Number(record.balanceMins) || 0;
+
+                const tr = document.createElement('tr');
+                const dateParts = String(record.date).split('-');
+                const formattedDate = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}` : record.date;
+                let balanceClass = record.balanceMins > 0 ? 'positive' : (record.balanceMins < 0 ? 'negative' : 'neutral');
+                
+                const tdDate = document.createElement('td');
+                tdDate.textContent = formattedDate;
+                tr.appendChild(tdDate);
+
+                const tdTotal = document.createElement('td');
+                tdTotal.textContent = minutesToTimeStr(record.totalMins);
+                tr.appendChild(tdTotal);
+
+                const tdBalance = document.createElement('td');
+                tdBalance.className = balanceClass;
+                tdBalance.textContent = minutesToTimeStr(record.balanceMins);
+                tr.appendChild(tdBalance);
+
+                const tdAction = document.createElement('td');
+                const btnDel = document.createElement('button');
+                btnDel.className = 'del-btn';
+                btnDel.textContent = 'X';
+                btnDel.onclick = () => deleteRecord(index);
+                tdAction.appendChild(btnDel);
+                tr.appendChild(tdAction);
+
+                elHistoryTbody.appendChild(tr);
+            });
+
+            elTotalBalance.textContent = minutesToTimeStr(totalBalanceMins);
+            elTotalBalance.className = 'balance ' + (totalBalanceMins > 0 ? 'positive' : (totalBalanceMins < 0 ? 'negative' : 'neutral'));
+            
+            populateFormForDate(elRecordDate.value);
+        }
+
+        function populateFormForDate(date) {
+            const record = appData.records.find(r => r.date === date);
+            const inputs = document.querySelectorAll('.record-time-input');
+            
+            if (record) {
+                for (let i = 0; i < inputs.length; i++) {
+                    inputs[i].value = record.entries[i] || '';
+                }
+            } else {
+                inputs.forEach(input => input.value = '');
+            }
+        }
+
+        elRecordDate.addEventListener('change', () => {
+            populateFormForDate(elRecordDate.value);
+        });
+
+        document.getElementById('btn-save-settings').addEventListener('click', () => {
+            const h = elSettingsHours.value;
+            let n = parseInt(elSettingsEntries.value);
+            if (n % 2 !== 0) n += 1; 
+            if (n < 2) n = 2;
+
+            appData.settings.dailyHours = h || "08:00";
+            appData.settings.numEntries = n;
+            saveData();
+            alert("Configurações salvas! Formulário atualizado.");
+        });
+
+        document.getElementById('btn-add-record').addEventListener('click', () => {
+            const date = elRecordDate.value;
+            if (!date) {
+                alert("Selecione uma data para o registro.");
+                return;
+            }
+
+            const entries = [];
+            const inputs = document.querySelectorAll('.record-time-input');
+            let totalDayMins = 0;
+
+            for (let i = 0; i < inputs.length; i++) {
+                entries.push(inputs[i].value);
+            }
+
+            for (let i = 0; i < entries.length; i += 2) {
+                const inTime = timeToMinutes(entries[i]);
+                const outTime = timeToMinutes(entries[i+1]);
+                
+                if (entries[i] && entries[i+1]) {
+                    if (outTime >= inTime) {
+                        totalDayMins += (outTime - inTime);
+                    } else {
+                        totalDayMins += (outTime + 24 * 60 - inTime);
+                    }
+                }
+            }
+            
+            const targetDailyMins = timeToMinutes(appData.settings.dailyHours);
+            const balanceMins = totalDayMins - targetDailyMins;
+
+            const newRecord = {
+                date: String(date),
+                entries,
+                totalMins: totalDayMins,
+                balanceMins
+            };
+
+            const existingIndex = appData.records.findIndex(r => r.date === date);
+            if (existingIndex !== -1) {
+                appData.records[existingIndex] = newRecord;
+            } else {
+                appData.records.push(newRecord);
+            }
+            
+            saveData();
+            
+            const btn = document.getElementById('btn-add-record');
+            const originalText = btn.textContent;
+            btn.textContent = "SALVO!";
+            btn.style.backgroundColor = "#388E3C";
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.backgroundColor = "";
+            }, 1000);
+        });
+
+        window.deleteRecord = function(index) {
+            if (confirm("Tem certeza que deseja deletar o registro deste dia? O saldo será recalculado.")) {
+                appData.records.splice(index, 1);
+                saveData();
+            }
+        };
+
+        function getDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('PontoPixelDB', 1);
+                req.onupgradeneeded = (e) => { e.target.result.createObjectStore('Files'); };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function saveFileHandle(handle) {
+            const db = await getDB();
+            db.transaction('Files', 'readwrite').objectStore('Files').put(handle, 'backupJSON');
+        }
+        async function loadFileHandle() {
+            const db = await getDB();
+            return new Promise((resolve) => {
+                const req = db.transaction('Files', 'readonly').objectStore('Files').get('backupJSON');
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(null);
+            });
+        }
+        async function verifyPermission(fileHandle) {
+            if ((await fileHandle.queryPermission({ mode: 'readwrite' })) === 'granted') return true;
+            if ((await fileHandle.requestPermission({ mode: 'readwrite' })) === 'granted') return true;
+            return false;
+        }
+
+        document.getElementById('btn-export').addEventListener('click', async () => {
+            const dataStr = JSON.stringify(appData, null, 2);
+            
+            if (window.showSaveFilePicker) {
+                try {
+                    let fileHandle = await loadFileHandle();
+                    
+                    if (fileHandle) {
+                        const hasPerm = await verifyPermission(fileHandle);
+                        if (!hasPerm) fileHandle = null;
+                    }
+
+                    if (!fileHandle) {
+                        fileHandle = await window.showSaveFilePicker({
+                            suggestedName: 'ponto_pixel_backup.json',
+                            types: [{
+                                description: 'Arquivo JSON',
+                                accept: { 'application/json': ['.json'] },
+                            }],
+                        });
+                        await saveFileHandle(fileHandle);
+                    }
+                    
+                    const writable = await fileHandle.createWritable();
+                    await writable.write(dataStr);
+                    await writable.close();
+                    
+                    const btn = document.getElementById('btn-export');
+                    const originalText = btn.textContent;
+                    btn.textContent = "ATUALIZADO!";
+                    btn.style.backgroundColor = "#388E3C";
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                        btn.style.backgroundColor = "";
+                    }, 1500);
+                    
+                    return; 
+                } catch (err) {
+                    if (err.name === 'AbortError') return; 
+                    
+                    if (err.name === 'NotFoundError' || err.name === 'NotAllowedError') {
+                        const db = await getDB();
+                        db.transaction('Files', 'readwrite').objectStore('Files').delete('backupJSON');
+                        alert("O arquivo de backup foi movido ou deletado. Clique em Exportar novamente para escolher um novo local.");
+                        return;
+                    }
+                    
+                    alert("Erro ao salvar no arquivo. Tente novamente.");
+                    return; 
+                }
+            }
+
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const todayStr = new Date().toISOString().slice(0,10);
+            a.download = `ponto_pixel_${todayStr}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('file-import').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const importedData = JSON.parse(event.target.result);
+                    if (importedData && typeof importedData === 'object' && Array.isArray(importedData.records)) {
+                        appData = {
+                            settings: {
+                                dailyHours: String(importedData.settings?.dailyHours || "08:00").substring(0, 5),
+                                numEntries: Number(importedData.settings?.numEntries) || 4
+                            },
+                            records: importedData.records.map(r => ({
+                                date: String(r.date).substring(0, 20),
+                                entries: Array.isArray(r.entries) ? r.entries.map(e => String(e).substring(0, 5)) : [],
+                                totalMins: Number(r.totalMins) || 0,
+                                balanceMins: Number(r.balanceMins) || 0
+                            }))
+                        };
+                        saveData();
+                        alert("Dados importados e validados com segurança!");
+                    } else {
+                        alert("O arquivo não possui o formato correto.");
+                    }
+                } catch (err) {
+                    alert("Erro crítico ao ler o arquivo JSON.");
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        init();
+    </script>
+</body>
+</html>
